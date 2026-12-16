@@ -2,6 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
+/* کپی خودکار index.html از ریشهٔ ریپو به assets هنگام هر بیلد */
+tasks.register('copyIndexHtml', Copy) {
+    from new File(rootProject.projectDir.parentFile, 'index.html')
+    into new File(projectDir, 'src/main/assets')
+}
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn 'copyIndexHtml'
+}
+
 android {
     namespace 'ir.ava.ai'
     compileSdk 34

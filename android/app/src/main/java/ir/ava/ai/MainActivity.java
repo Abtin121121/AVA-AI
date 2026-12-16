@@ -1,8 +1,13 @@
 package ir.ava.ai;
 
 import android.Manifest;
+import android.content.ContentValues;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -13,9 +18,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import java.io.OutputStream;
+
 /**
- * میزبان WebView برای اپلیکیشن آوا.
- * برنامه به‌صورت یک فایل HTML مستقل از assets بارگذاری می‌شود.
+ * میزبان WebView برای اپلیکیشن آوا AI.
+ * برنامه به‌صورت یک فایل HTML مستقل از assets بارگذاری می‌شود و
+ * پل Native برای ذخیرهٔ خروجی‌ها در پوشهٔ Downloads فراهم می‌کند.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -32,12 +40,14 @@ public class MainActivity extends AppCompatActivity {
         webView = findViewById(R.id.webview);
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
-        ws.setDomStorageEnabled(true);          // ذخیرهٔ گفتگوها و یادداشت‌ها
+        ws.setDomStorageEnabled(true);          // ذخیرهٔ جلسات و تنظیمات
         ws.setAllowFileAccess(true);
         ws.setAllowContentAccess(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
-        // تا درخواست‌های API از داخل فایل محلی هم کار کنند:
+        // تا درخواست‌های شبکه (بارگیری موتور ASR و API) از فایل محلی هم کار کنند:
         ws.setAllowUniversalAccessFromFileURLs(true);
+
+        webView.addJavascriptInterface(new NativeBridge(), "AvaNative");
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
@@ -59,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // درخواست اجازهٔ میکروفون هنگام شروع (برای تایپ صوتی)
+        // درخواست اجازهٔ میکروفون هنگام شروع (برای ضبط و پیاده‌سازی گفتار)
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this,
@@ -67,6 +77,40 @@ public class MainActivity extends AppCompatActivity {
         }
 
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** پل جاوااسکریپت: ذخیرهٔ فایل‌های خروجی (TXT/MD/HTML) روی دستگاه */
+    public class NativeBridge {
+        @JavascriptInterface
+        public String saveFile(String name, String content, String mime) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    cv.put(MediaStore.Downloads.MIME_TYPE,
+                            mime == null || mime.isEmpty() ? "text/plain" : mime);
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        OutputStream os = getContentResolver().openOutputStream(uri);
+                        if (os != null) {
+                            os.write(content.getBytes("UTF-8"));
+                            os.close();
+                            return "Downloads/" + name;
+                        }
+                    }
+                }
+                java.io.File dir = getExternalFilesDir(null);
+                if (dir == null) dir = getFilesDir();
+                java.io.File f = new java.io.File(dir, name);
+                java.io.FileOutputStream fo = new java.io.FileOutputStream(f);
+                fo.write(content.getBytes("UTF-8"));
+                fo.close();
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                return "";
+            }
+        }
     }
 
     @Override
