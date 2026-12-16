@@ -1,0 +1,18 @@
+{
+  "name": "ava-ai-capacitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AVA AI — offline Persian speech-to-text (Capacitor wrapper)",
+  "scripts": {
+    "add:android": "cap add android",
+    "sync": "cap sync android",
+    "open:android": "cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
