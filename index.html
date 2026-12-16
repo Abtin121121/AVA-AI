@@ -489,6 +489,8 @@ var Morphology = {
   },
   analyze: function(word){
     if (COLLOQUIAL[word]) return {valid: true, fixed: COLLOQUIAL[word]};
+    /* مصدرهای فارسی (پایان‌یافته به دن/تن) — هرگز تصحیح نمی‌شوند */
+    if (word.length >= 3 && /[دت]ن$/.test(word)) return {valid: true, fixed: null};
     var i, p, stem;
     for (i = 0; i < PREFIX_RULES.length; i++){
       p = PREFIX_RULES[i][0];
