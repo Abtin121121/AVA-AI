@@ -1,9 +1,6 @@
-*.iml
-.gradle/
-local.properties
-.idea/
+tools/
+out/
+*.apk
+*.keystore
+__pycache__/
 .DS_Store
-build/
-captures/
-.externalNativeBuild/
-.cxx/
