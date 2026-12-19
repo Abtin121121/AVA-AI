@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party components:
-- whisper.cpp / transcribe.cpp engine: MIT (c) Georgi Gerganov & contributors
-- Vazirmatn font: SIL OFL 1.1 (c) Saber Rastikerdar
-- Whisper Large-v3-Turbo Persian model: see model repository license (HuggingFace: givia/whisper-large-v3-turbo-persian-gguf)
