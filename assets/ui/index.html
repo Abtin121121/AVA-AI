@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>AVA.ai</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="blobs"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="topbar glass">
+  <img src="logo.png" class="toplogo" alt="AVA.ai">
+  <div class="topbrand">
+    <div class="brand-name">AVA<span class="ai-ext">.ai</span></div>
+    <div class="brand-sub">گفتار به متن ابری</div>
+  </div>
+  <div class="top-actions">
+    <button id="btnTips" class="icon-btn" aria-label="نوتیف‌های آموزشی">🔔<span id="tipBadge" class="badge hidden">۰</span></button>
+    <button id="btnAbout" class="icon-btn" aria-label="درباره">ⓘ</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <section id="view-home" class="view">
+    <div class="glass card upload-card">
+      <div class="uc-icon">🎙️</div>
+      <h1>فایل صوتی را انتخاب کن</h1>
+      <p class="muted">تا ۳ ساعت گفتار فارسی و انگلیسی — پردازش ۱۰۰٪ ابری و خروجی کامل بدون هیچ خلاصه‌سازی</p>
+      <button id="btnPick" class="btn primary big">انتخاب فایل صوتی</button>
+      <div id="fileMeta" class="file-meta hidden"></div>
+      <div id="durWarn" class="warn hidden"></div>
+    </div>
+
+    <div class="glass card">
+      <h2 class="card-title">پریست خروجی</h2>
+      <div id="presetGrid" class="preset-grid"></div>
+    </div>
+
+    <div class="glass card">
+      <h2 class="card-title">سرور ابری کولب</h2>
+      <div class="row">
+        <span class="row-label">وضعیت اتصال</span>
+        <span id="cloudState" class="state-chip off">قطع</span>
+      </div>
+      <div id="cloudUrl" class="locked-url" dir="ltr">—</div>
+      <div class="cloud-actions">
+        <button id="btnOpenColab" class="btn primary">۱ · باز کردن سرور در کولب</button>
+        <button id="btnConnect" class="btn primary">۲ · اتصال خودکار از کلیپ‌بورد</button>
+        <button id="btnGetNotebook" class="btn ghost">ذخیره فایل نوت‌بوک (.ipynb)</button>
+      </div>
+      <p class="hint">کولب داخل خود اپ باز می‌شود؛ بار اول با حساب گوگل وارد شو (یک‌بار برای همیشه). Runtime → Run all را اجرا کن، «کپی لینک سرور» را بزن، با «‹ اپ» برگرد و «اتصال خودکار» را بزن. تب کولب را باز نگه دار.</p>
+    </div>
+
+    <div class="glass card">
+      <h2 class="card-title">تنظیمات پردازش</h2>
+      <div class="row">
+        <span class="row-label">زبان گفتار</span>
+        <select id="langSel" class="input half">
+          <option value="auto">تشخیص خودکار</option>
+          <option value="fa">فارسی</option>
+          <option value="en">انگلیسی</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="row-label">تشخیص گوینده‌ها</span>
+        <label class="switch"><input type="checkbox" id="diarizeChk"><span class="knob"></span></label>
+      </div>
+      <button id="btnStart" class="btn primary big hidden">شروع پردازش</button>
+    </div>
+
+    <p class="foot-note">AVA.ai · ساخته‌شده توسط Abtinz_art</p>
+  </section>
+
+  <section id="view-progress" class="view hidden">
+    <div class="glass card">
+      <h2 class="card-title" id="progTitle">در حال پردازش…</h2>
+      <div class="phase-row"><span class="phase" id="phase1">فاز ۱ · تبدیل کامل گفتار</span><span class="phase-badge" id="phaseBadge">—</span></div>
+      <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+      <div class="prog-meta">
+        <span id="progPct">۰٪</span>
+        <span id="progChunks"></span>
+        <span id="progEta"></span>
+      </div>
+      <p class="muted small" id="progDetail">آماده‌سازی…</p>
+      <button id="btnCancel" class="btn ghost">لغو</button>
+    </div>
+  </section>
+
+  <section id="view-result" class="view hidden">
+    <img src="result_done.jpg" class="hero-img" alt="">
+    <div class="glass card">
+      <div class="tabs"><button id="tabFinal" class="tab on">خروجی نهایی</button><button id="tabRaw" class="tab">متن خام</button><button id="tabPolished" class="tab hidden">ویرایش هوشمند</button></div>
+      <div id="resultFinal" class="md"></div>
+      <div id="resultRaw" class="raw hidden"></div>
+      <div id="resultPolished" class="raw hidden"></div>
+      <div class="polish-extra" id="polishReport"></div>
+      <div class="polish-state muted small" id="polishState"></div>
+      <div class="btn-row">
+        <button id="btnCopy" class="btn ghost">کپی</button>
+        <button id="btnSave" class="btn ghost">ذخیره MD</button>
+        <button id="btnHtml" class="btn ghost">HTML</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPdf" class="btn ghost">PDF</button>
+        <button id="btnSrt" class="btn ghost hidden">SRT</button>
+        <button id="btnPolish" class="btn primary">✨ ویرایش هوشمند</button>
+        <button id="btnShare" class="btn ghost">اشتراک</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnNew" class="btn primary big">پردازش جدید</button>
+      </div>
+      <p class="hint" id="saveHint"></p>
+    </div>
+  </section>
+
+  <section id="view-about" class="view hidden">
+    <img src="about_art.jpg" class="hero-img" alt="">
+    <div class="glass card center-card">
+      <div class="brand-big">AVA<span class="ai-ext">.ai</span></div>
+      <div class="ver">نسخه ۱٫۲٫۰</div>
+      <div class="maker-card">سازنده: <b>Abtinz_art</b></div>
+      <p class="about-p">AVA.ai صدای بلند شما (تا ۳ ساعت) را در ابر به متنِ کامل، مرتب و حرفه‌ای تبدیل می‌کند — بدون خلاصه‌سازی، بدون حذف حتی یک جمله. همه‌چیز رایگان و بدون پرداخت.</p>
+      <div class="feature-list">
+        <div>🎙️ آپلود آسان با بررسی مدت‌زمان</div>
+        <div>🔐 ورود یک‌بار به کولب، داخل خود اپ</div>
+        <div>🧩 پردازش دو مرحله‌ای VRAM-safe با checkpoint</div>
+        <div>🚫 قانون سخت‌گیرانه ضد خلاصه‌سازی</div>
+        <div>✨ موتور ویرایش هوشمند فارسی v3 (محلی)</div>
+        <div>📝 پنج پریست خروجی حرفه‌ای</div>
+        <div>📤 خروجی MD / HTML / PDF / SRT</div>
+        <div>🔔 آموزش گام‌به‌گام داخل اپ</div>
+      </div>
+      <p class="hint">پردازش روی GPU رایگان Colab با faster-whisper large-v3 و مدل LLM کوانتیزه ۴بیتی انجام می‌شود. قانون طلایی: متن خروجی صددرصد کامل است.</p>
+      <div class="made">ساخته‌شده با ❤️ توسط <b>Abtinz_art</b></div>
+    </div>
+  </section>
+</main>
+
+<div id="tipsDrawer" class="drawer hidden">
+  <div class="drawer-head">
+    <h2>🔔 نوتیف‌های آموزشی</h2>
+    <button id="tipsClose" class="icon-btn">✕</button>
+  </div>
+  <div id="tipsList" class="tips-list"></div>
+</div>
+
+<div id="tutorial" class="overlay hidden">
+  <div class="glass tut-card">
+    <div class="tut-art" id="tutArt">🎙️</div>
+    <div class="tut-count" id="tutCount"></div>
+    <h2 id="tutTitle"></h2>
+    <p id="tutBody"></p>
+    <div class="dots" id="tutDots"></div>
+    <div class="tut-actions">
+      <button id="tutPrev" class="btn ghost">قبلی</button>
+      <div class="tut-nav">
+        <button id="tutSkip" class="link">نشان نده</button>
+        <button id="tutNext" class="btn primary">بعدی</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="banner" class="banner glass hidden">
+  <div class="banner-icon" id="bannerIcon">💡</div>
+  <div class="banner-txt">
+    <div class="banner-title" id="bannerTitle"></div>
+    <div class="banner-body" id="bannerBody"></div>
+  </div>
+  <div class="banner-actions">
+    <button id="bannerHide" class="link">نشان نده</button>
+    <button id="bannerOk" class="btn small primary">متوجه شدم</button>
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<nav class="bottombar glass">
+  <button data-nav="home" class="on">🏠<span>خانه</span></button>
+  <button data-nav="tips">🔔<span>آموزش</span></button>
+  <button data-nav="result" id="navResult">📄<span>نتیجه</span></button>
+  <button data-nav="about">ⓘ<span>درباره</span></button>
+</nav>
+
+<script src="engine/fa_text_engine_v3.js"></script>
+<script src="engine/ava_engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
